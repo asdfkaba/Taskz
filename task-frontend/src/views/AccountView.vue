@@ -5,6 +5,7 @@ import ApiTokens from '@/components/ApiTokens.vue'
 import AccountSessions from '@/components/AccountSessions.vue'
 import AccountDeleteDialog from '@/components/AccountDeleteDialog.vue'
 import SidebarLayout from '@/components/SidebarLayout.vue'
+import BoardsMenuButton from '@/components/BoardsMenuButton.vue'
 
 // The user's own settings: logins, API tokens, their data. Mail notifications stay out of here until
 // mail is set up on the server; the backend for them (NotificationPreferenceController) is there.
@@ -15,15 +16,7 @@ const deleting = ref(false)
   <SidebarLayout v-slot="{ openBoards }">
   <div class="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-4 md:py-8" data-testid="account">
     <div class="flex items-center gap-1">
-        <Button
-          icon="pi pi-bars"
-          text
-          rounded
-          severity="secondary"
-          aria-label="Show boards"
-          class="-ml-2 shrink-0 md:!hidden"
-          @click="openBoards()"
-        />
+        <BoardsMenuButton @click="openBoards()" />
       <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Account</h1>
     </div>
 

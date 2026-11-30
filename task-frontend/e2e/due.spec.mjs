@@ -41,6 +41,25 @@ test("What's due", async ({ browser }) => {
   const titles = async (key) => group(key).getByTestId('due-task').locator('.font-medium.block').allInnerTexts()
 
   await page.goto(`${BASE}/boards`)
+
+  await test.step('the sidebar counts what is overdue or due today, a dot when collapsed', async () => {
+    // Only Task A: Task B is done, the others are due later.
+    await page.getByTestId('due-count').getByText('1', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Hide boards' }).click()
+    await page.getByTestId('due-dot').waitFor()
+    await page.getByRole('button', { name: 'Show boards (1 overdue or due today)' }).click()
+  })
+
+  await test.step('on a phone, a dot under the menu button', async () => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.getByTestId('due-dot-mobile').waitFor()
+    await page.getByRole('button', { name: 'Show boards (1 overdue or due today)' }).click()
+    await page.locator('.p-drawer').getByTestId('due-count').waitFor()
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('.p-drawer'))
+    await page.setViewportSize({ width: 1400, height: 900 })
+  })
+
   await page.getByRole('link', { name: "What's due" }).click()
   await page.getByTestId('due').waitFor()
   await group('overdue').waitFor()

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { authFetch } from '@/api/actions.js'
+import { dueByEndOfToday, fromApi } from '@/utils/date'
 
 const JSON_HEADERS = {
   Accept: 'application/json',
@@ -28,6 +29,7 @@ export const useBoardStore = defineStore('board', {
   state: () => ({
     boards: [], // [{ id, name }] in creation order
     boardsLoaded: false,
+    dueNowCount: 0, // "What's due" entries overdue or due today, for the badge in the sidebar
     board: null, // the open board: { id, name }
     columns: [], // [{ id, name, color, position }]
     labels: [], // [{ id, name, color }] of the open board, in creation order
@@ -70,8 +72,11 @@ export const useBoardStore = defineStore('board', {
     },
 
     // Tasks with a due date on all boards, soonest first, without those in a board's last column.
+    // Also updates dueNowCount.
     async fetchDue() {
-      return (await expectOk(await authFetch('/api/due'), 'Loading due tasks')).json()
+      const entries = await (await expectOk(await authFetch('/api/due'), 'Loading due tasks')).json()
+      this.dueNowCount = entries.filter((e) => dueByEndOfToday(fromApi(e.due_date))).length
+      return entries
     },
 
     async fetchBoard(id) {

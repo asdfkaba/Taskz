@@ -24,6 +24,12 @@ const isOpen = (board) => route.params.slug === board.slug
     >
       <i class="pi pi-calendar text-xs text-slate-400 dark:text-slate-500" aria-hidden="true" />
       What's due
+      <span
+        v-if="store.dueNowCount > 0"
+        class="ml-auto min-w-5 rounded-full bg-red-600 px-1.5 text-center text-xs leading-5 font-semibold text-white"
+        :aria-label="`${store.dueNowCount} overdue or due today`"
+        data-testid="due-count"
+      >{{ store.dueNowCount }}</span>
     </RouterLink>
     <h2 class="mt-3 mb-1 pl-3 text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400 uppercase">Boards</h2>
     <nav class="flex min-h-0 flex-1 flex-col gap-1" aria-label="Boards">

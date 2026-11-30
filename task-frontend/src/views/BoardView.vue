@@ -19,6 +19,7 @@ import ColumnDialog from '@/components/ColumnDialog.vue'
 import ColumnDeleteDialog from '@/components/ColumnDeleteDialog.vue'
 import BoardArchive from '@/components/BoardArchive.vue'
 import SidebarLayout from '@/components/SidebarLayout.vue'
+import BoardsMenuButton from '@/components/BoardsMenuButton.vue'
 import BoardSettings from '@/components/BoardSettings.vue'
 import UserIcon from '@/components/UserIcon.vue'
 import { usePageTitle } from '@/utils/title'
@@ -529,15 +530,7 @@ function askDeleteColumn(column) {
            narrow windows), so the title and who is online keep their room. -->
       <div class="flex flex-wrap items-center justify-between gap-3 md:items-end">
         <div class="flex min-w-0 items-center gap-1 md:items-start md:gap-2">
-          <Button
-            icon="pi pi-bars"
-            text
-            rounded
-            severity="secondary"
-            aria-label="Show boards"
-            class="-ml-2 shrink-0 md:!hidden"
-            @click="openBoards()"
-          />
+          <BoardsMenuButton @click="openBoards()" />
           <div class="min-w-0">
             <h1 class="truncate text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 md:text-2xl">
               {{ store.board?.name ?? 'Boards' }}
