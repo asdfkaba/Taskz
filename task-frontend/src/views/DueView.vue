@@ -5,7 +5,8 @@ import Button from 'primevue/button'
 import { useToast } from 'primevue/usetoast'
 import { useBoardStore } from '@/stores/board'
 import SidebarLayout from '@/components/SidebarLayout.vue'
-import { formatDue, fromApi } from '@/utils/date'
+import BoardsMenuButton from '@/components/BoardsMenuButton.vue'
+import { dueByEndOfToday, formatDue, fromApi } from '@/utils/date'
 import { DEFAULT_COLUMN_COLOR } from '@/utils/task'
 
 // Tasks with a due date and the user's note reminders on all of their boards, grouped by when they are
@@ -31,6 +32,7 @@ async function reminderDone(entry) {
   try {
     await store.updateNote(entry.noteId, entry.noteText, null)
     tasks.value = tasks.value.filter((t) => t !== entry)
+    store.dueNowCount = tasks.value.filter((t) => dueByEndOfToday(t.due)).length
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Could not change the reminder', detail: err.message, life: 5000 })
   }
@@ -59,15 +61,7 @@ const groups = computed(() => {
   <SidebarLayout v-slot="{ openBoards }">
   <div class="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-4 md:py-8" data-testid="due">
     <div class="flex items-center gap-1">
-        <Button
-          icon="pi pi-bars"
-          text
-          rounded
-          severity="secondary"
-          aria-label="Show boards"
-          class="-ml-2 shrink-0 md:!hidden"
-          @click="openBoards()"
-        />
+        <BoardsMenuButton @click="openBoards()" />
       <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">What's due</h1>
     </div>
 

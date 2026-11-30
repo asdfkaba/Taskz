@@ -1,4 +1,4 @@
-import { format, isToday, isTomorrow, isYesterday, isThisYear } from 'date-fns'
+import { addDays, format, isToday, isTomorrow, isYesterday, isThisYear, startOfDay } from 'date-fns'
 
 // The backend sends two kinds of dates:
 // - Points in time (created, edited, history, notes) as ISO strings in UTC ("...Z").
@@ -33,4 +33,9 @@ export function formatDue(date) {
 export function formatShort(date) {
   if (!date) return null
   return format(date, isThisYear(date) ? 'MMM d' : 'MMM d yyyy')
+}
+
+// Overdue or due some time today: what the "What's due" badge counts.
+export function dueByEndOfToday(date) {
+  return date < addDays(startOfDay(new Date()), 1)
 }
