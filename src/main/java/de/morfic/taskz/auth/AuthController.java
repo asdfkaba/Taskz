@@ -6,6 +6,7 @@ import de.morfic.taskz.auth.jwt.RefreshToken;
 import de.morfic.taskz.auth.jwt.RefreshTokenRepository;
 import de.morfic.taskz.auth.jwt.TokenService;
 import de.morfic.taskz.auth.service.AuthService;
+import de.morfic.taskz.notification.NotificationPreferenceService;
 import de.morfic.taskz.user.User;
 import de.morfic.taskz.user.UserRepository;
 import jakarta.servlet.http.Cookie;
@@ -31,21 +32,26 @@ public class AuthController {
     private final AuthService authService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserRepository userRepository;
+    private final NotificationPreferenceService preferences;
 
     public AuthController(AuthService authService, RefreshTokenRepository refreshTokenRepository,
-                          UserRepository userRepository) {
+                          UserRepository userRepository, NotificationPreferenceService preferences) {
         this.authService = authService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
+        this.preferences = preferences;
     }
 
+    // Every page asks this first, so it is where a user's time zone starts out as their browser's.
     @GetMapping("/status")
-    public ResponseEntity<UserInfoDto> checkLoginStatus(Authentication authentication) {
+    public ResponseEntity<UserInfoDto> checkLoginStatus(Authentication authentication,
+                                                        @RequestHeader(value = "X-Time-Zone", required = false) String timeZone) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         String email = authentication.getName();
+        preferences.adoptTimeZone(email, timeZone);
         Optional<User> user = userRepository.findByEmail(email);
         return ResponseEntity.ok(new UserInfoDto(email, user.map(User::getName).orElse(null),
                 user.map(User::getId).orElse(null), user.map(User::isAdmin).orElse(false)));

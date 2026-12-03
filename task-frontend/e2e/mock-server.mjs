@@ -41,6 +41,8 @@ let notifications
 let sentToOthers
 // Alice's mail setting; her unsubscribe link is /unsubscribe/mail-token.
 let mail
+// Alice's reminder settings (NotificationPreferenceService.ReminderSettings).
+let reminders
 let invites
 let teamJoined
 // Alice's API tokens ([{ id, name, boardId, boardName, scopes, created, expiresAt, lastUsedAt }]).
@@ -80,6 +82,7 @@ function reset() {
   notifications = []
   sentToOthers = []
   mail = { available: true, address: 'alice@example.com', delivery: 'OFF' }
+  reminders = { timeZone: 'Europe/Berlin', dueReminder: 'DAY_BEFORE' }
   invites = []
   teamJoined = false
   apiTokens = []
@@ -225,6 +228,13 @@ function api(method, url, body) {
       mail.delivery = body.delivery
     }
     return [200, mail]
+  }
+  if (p === '/account/notifications/reminders') {
+    if (method === 'PUT') {
+      if (!['OFF', 'AT_DUE', 'HOUR_BEFORE', 'DAY_BEFORE'].includes(body.dueReminder) || !body.timeZone) return [400, {}]
+      reminders = { timeZone: body.timeZone, dueReminder: body.dueReminder }
+    }
+    return [200, reminders]
   }
   if (method === 'POST' && (m = p.match(/^\/mail\/unsubscribe\/([^/]+)$/))) {
     if (m[1] !== 'mail-token') return [404, {}]
@@ -751,7 +761,7 @@ http.createServer((req, res) => {
       }
       if (req.url === '/api/__state') {
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ board, apiTokens, sessions, accountDeleted, adminUsers, rules, notifications, sentToOthers, mail, share, shareRequests, notes, attachments: attachments.map(attachmentOut), columns: sortedColumns(), labels, tasks: sortedColumns().flatMap((c) => inColumn(c.id)), log }))
+        res.end(JSON.stringify({ board, apiTokens, sessions, accountDeleted, adminUsers, rules, notifications, sentToOthers, mail, reminders, share, shareRequests, notes, attachments: attachments.map(attachmentOut), columns: sortedColumns(), labels, tasks: sortedColumns().flatMap((c) => inColumn(c.id)), log }))
         return
       }
       if (req.method !== 'GET') log.push({ method: req.method, url: req.url, body })

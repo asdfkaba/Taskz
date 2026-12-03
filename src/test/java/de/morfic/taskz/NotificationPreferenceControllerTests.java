@@ -6,6 +6,8 @@ import de.morfic.taskz.notification.NotificationPreference.Delivery;
 import de.morfic.taskz.notification.NotificationPreferenceController;
 import de.morfic.taskz.notification.NotificationPreferenceService;
 import de.morfic.taskz.notification.NotificationPreferenceService.MailSettings;
+import de.morfic.taskz.notification.NotificationPreferenceService.ReminderSettings;
+import de.morfic.taskz.user.User.DueReminder;
 import de.morfic.taskz.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +55,22 @@ class NotificationPreferenceControllerTests {
         mockMvc.perform(put("/account/notifications/mail").contentType(MediaType.APPLICATION_JSON).content("{\"delivery\":\"DAILY\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.delivery").value("DAILY"));
+    }
+
+    @Test
+    @WithMockUser(username = ALICE)
+    void readAndChangeTheReminderSettings() throws Exception {
+        when(service.reminderSettings(ALICE)).thenReturn(new ReminderSettings(null, DueReminder.DAY_BEFORE));
+        when(service.setReminderSettings(ALICE, "Europe/Berlin", "HOUR_BEFORE"))
+                .thenReturn(new ReminderSettings("Europe/Berlin", DueReminder.HOUR_BEFORE));
+        mockMvc.perform(get("/account/notifications/reminders"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dueReminder").value("DAY_BEFORE"));
+        mockMvc.perform(put("/account/notifications/reminders").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"timeZone\":\"Europe/Berlin\",\"dueReminder\":\"HOUR_BEFORE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeZone").value("Europe/Berlin"))
+                .andExpect(jsonPath("$.dueReminder").value("HOUR_BEFORE"));
     }
 
     @Test

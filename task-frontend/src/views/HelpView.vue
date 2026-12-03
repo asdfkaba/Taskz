@@ -103,7 +103,7 @@ const SECTIONS = [
     intro: 'Notes are comments on a task, visible to everyone on the board.',
     points: [
       ['Write', 'Open a task and add a note below it. You can edit and delete your own notes.'],
-      ['Reminder', 'A note can carry a date. It then shows in your “What’s due” until you mark it done; only you see your reminders.'],
+      ['Reminder', 'A note can carry a date. It then shows in your “What’s due” until you mark it done, and the bell tells you when the time comes; only you see your reminders.'],
     ],
   },
   {
@@ -166,7 +166,9 @@ const SECTIONS = [
     icon: 'pi pi-bell',
     intro: 'The bell at the top collects messages for you.',
     points: [
-      ['Where they come from', 'From automations that notify people, e.g. “Ready for review” when a task enters a column.'],
+      ['Where they come from', 'From automations that notify people, e.g. “Ready for review” when a task enters a column; from tasks that are due soon, for everyone on the board; and from your note reminders.'],
+      ['Due tasks', 'By default you hear of a task 24 hours before it is due. Under Settings → Notifications choose 1 hour before, when due, or off, and your time zone; it starts as your browser’s.'],
+      ['By mail', 'Under Settings → Notifications you can also get them by mail, right away or as a daily or weekly summary, if mail is set up on the server. Every mail has a link to stop them.'],
       ['Reading them', 'The number counts what you have not seen yet. A click on a message opens its task; the dot stays until you clicked it or chose “Mark all read”.'],
     ],
   },
@@ -176,6 +178,7 @@ const SECTIONS = [
     icon: 'pi pi-user',
     intro: 'Your icon at the top right opens a menu with your account settings and the logout.',
     points: [
+      ['Notifications', 'When due tasks remind you, your time zone, and mail.'],
       ['Logged in on', 'The devices you are logged in on; you can log out single ones or all others.'],
       ['API tokens', 'For scripts and tools: a token acts as you on one board and can do only what you tick, e.g. read tasks, create them or write notes.'],
       ['Your data', 'Download everything Taskz has of you as a JSON file, or delete your account.'],

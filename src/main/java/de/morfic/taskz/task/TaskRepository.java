@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -57,4 +58,12 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
                    or (select count(c3) from BoardColumn c3 where c3.board = b) = 1)
             order by t.due_date, t.id""")
     List<Task> findDue(Collection<Board> boards);
+
+    // Like findDue, on all boards, with a due date in the range; for the reminders.
+    @Query("""
+            select t from Task t join fetch t.boardColumn c join fetch c.board b join fetch b.user
+            where t.due_date between :from and :to and t.archivedAt is null
+              and (c.position < (select max(c2.position) from BoardColumn c2 where c2.board = b)
+                   or (select count(c3) from BoardColumn c3 where c3.board = b) = 1)""")
+    List<Task> findDueBetween(LocalDateTime from, LocalDateTime to);
 }
