@@ -251,6 +251,10 @@ function api(method, url, body) {
     Object.assign(n, { seen: true, read: true })
     return [204, null]
   }
+  if (method === 'POST' && (m = p.match(/^\/notifications\/task\/(\d+)\/read$/))) {
+    notifications.filter((n) => n.taskId === +m[1]).forEach((n) => Object.assign(n, { seen: true, read: true }))
+    return [204, null]
+  }
   if (method === 'POST' && p === '/notifications/read-all') {
     notifications.forEach((n) => Object.assign(n, { seen: true, read: true }))
     return [204, null]
@@ -768,7 +772,8 @@ http.createServer((req, res) => {
       const [status, out] = api(req.method, req.url, body)
       // Test hook: x-mock-silent leaves open pages unaware of the change, like a live update that
       // hasn't arrived yet.
-      if (req.method !== 'GET' && status < 400 && !req.headers['x-mock-silent']) {
+      // Notifications (seen, read) change no board, like in the backend.
+      if (req.method !== 'GET' && status < 400 && !req.headers['x-mock-silent'] && !req.url.startsWith('/api/notifications')) {
         // A new or revoked link cuts off the viewers of the old one; anything else is a change.
         if (req.url === '/api/boards/1/share' && req.method !== 'PATCH') endStreams()
         else for (const res of streams) res.write('event: changed\ndata: changed\n\n')

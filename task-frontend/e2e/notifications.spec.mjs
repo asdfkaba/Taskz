@@ -59,6 +59,17 @@ test('Notifications', async ({ browser }) => {
     await page.waitForFunction(() => !document.querySelector('.p-dialog'))
   })
 
+  await test.step('opening a task another way also reads what is about it', async () => {
+    await notify({ text: 'Due Dec 4, 00:30', boardName: 'My board', boardSlug: 'my-board', taskId: 1, taskTitle: 'Task A' })
+    await count().getByText('1').waitFor()
+    await page.locator('[data-task-id="1"]').click()
+    await dialogOpened(page)
+    await count().waitFor({ state: 'detached' })
+    ensure((await state()).notifications.find((n) => n.taskId === 1).read === true, 'not read on the server')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('.p-dialog'))
+  })
+
   await test.step('pages without a board stream load on returning to the tab; mark all read', async () => {
     await page.getByRole('link', { name: "What's due" }).click()
     await page.getByTestId('due').waitFor()

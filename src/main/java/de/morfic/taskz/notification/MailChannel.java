@@ -72,8 +72,8 @@ class MailChannel implements NotificationChannel {
         Outgoing outgoing = readOnly.execute(status -> preferences.findByUserIdAndChannel(message.userId(), NotificationPreference.MAIL)
                 .filter(p -> p.getDelivery() == Delivery.IMMEDIATE)
                 .flatMap(p -> notifications.findById(message.id())
-                        .map(n -> new Outgoing(message.email(), p.getUnsubscribeToken(), subject(n.getText()),
-                                List.of(NotificationService.toDto(n, boardsOf(message.email()))))))
+                        .map(n -> NotificationService.toDto(n, boardsOf(message.email())))
+                        .map(item -> new Outgoing(message.email(), p.getUnsubscribeToken(), subject(item), List.of(item))))
                 .orElse(null));
         if (outgoing != null) {
             send(outgoing);
@@ -130,9 +130,11 @@ class MailChannel implements NotificationChannel {
         });
     }
 
-    private static String subject(String text) {
-        String line = text.lines().findFirst().orElse("");
-        return "Taskz: " + (line.length() > SUBJECT_LENGTH ? line.substring(0, SUBJECT_LENGTH - 1) + "…" : line);
+    // "<task title>: <first line>", so the inbox shows which task it is; "Taskz: <first line>" without a task.
+    static String subject(NotificationDto item) {
+        String line = item.text().lines().findFirst().orElse("");
+        String subject = (item.taskTitle() != null ? item.taskTitle() : "Taskz") + ": " + line;
+        return subject.length() > SUBJECT_LENGTH ? subject.substring(0, SUBJECT_LENGTH - 1) + "…" : subject;
     }
 
     @PreDestroy
