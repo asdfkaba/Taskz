@@ -1,5 +1,5 @@
-// Account settings: the menu behind your icon, the unsubscribe link from a mail, logins, the data
-// download, deleting the account, logging out.
+// Account settings: the menu behind your icon, notifications (reminders, time zone, mail), the
+// unsubscribe link from a mail, logins, the data download, deleting the account, logging out.
 import fs from 'node:fs'
 import { test } from '@playwright/test'
 import { BASE, resetMock } from './support.mjs'
@@ -23,9 +23,31 @@ test('Account', async ({ browser }) => {
     await page.screenshot({ path: `${test.info().outputDir}/user-menu.png` })
     await menu.getByRole('menuitem', { name: 'Settings' }).click()
     await account().getByRole('heading', { name: 'API tokens' }).waitFor()
-    // Mail notifications aren't offered until mail is set up.
-    ensure((await account().getByText(/mail/i).count()) === 0, 'mail settings shown')
     ensure((await page.title()).startsWith('Account'), await page.title())
+  })
+
+  await test.step('reminders, time zone and mail are saved', async () => {
+    const settings = account().getByTestId('notification-settings')
+    await settings.waitFor()
+    await settings.getByLabel('Remind me of due tasks').click()
+    await page.getByRole('option', { name: '1 hour before' }).click()
+    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).reminders.dueReminder === 'HOUR_BEFORE', BASE)
+
+    await settings.getByLabel('Time zone').click()
+    await page.getByRole('searchbox').fill('New_York')
+    await page.getByRole('option', { name: 'America/New_York' }).click()
+    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).reminders.timeZone === 'America/New_York', BASE)
+    ensure((await state()).reminders.dueReminder === 'HOUR_BEFORE', 'lead lost when changing the zone')
+
+    await settings.getByRole('radio', { name: /^Daily summary/ }).click()
+    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).mail.delivery === 'DAILY', BASE)
+    await page.screenshot({ path: `${test.info().outputDir}/notification-settings.png` })
+
+    await fetch(`${BASE}/api/__mail`, { method: 'POST', body: JSON.stringify({ available: false }) })
+    await page.reload()
+    await settings.getByTestId('mail-unavailable').waitFor()
+    ensure(await settings.getByRole('radio', { name: /^Right away/ }).isDisabled(), 'mail choosable without mail')
+    await fetch(`${BASE}/api/__mail`, { method: 'POST', body: JSON.stringify({ available: true, delivery: 'OFF' }) })
   })
 
   await test.step('the board list stays beside the settings', async () => {

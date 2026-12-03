@@ -11,6 +11,12 @@ async function call(url, method = 'GET') {
   return response
 }
 
+async function put(url, body) {
+  const response = await authFetch(url, { method: 'PUT', body: JSON.stringify(body) })
+  if (!response.ok) throw new Error(`Saving failed (HTTP ${response.status})`)
+  return response.json()
+}
+
 /**
  * The bell: the user's newest notifications (see NotificationService in the backend).
  * Loaded when the bell appears, when the tab gets focus, and when an open board stream says
@@ -49,6 +55,29 @@ export const useNotificationStore = defineStore('notifications', {
       await call('/api/notifications/read-all', 'POST')
       this.items.forEach((item) => (item.read = true))
       this.unseen = 0
+    },
+
+    // Mail besides the bell: { available, address, delivery: 'OFF' | 'IMMEDIATE' | 'DAILY' | 'WEEKLY' }.
+    async fetchMailSettings() {
+      return (await call('/api/account/notifications/mail')).json()
+    },
+
+    async setMailDelivery(delivery) {
+      return put('/api/account/notifications/mail', { delivery })
+    },
+
+    // { timeZone, dueReminder: 'OFF' | 'AT_DUE' | 'HOUR_BEFORE' | 'DAY_BEFORE' }; timeZone is null
+    // until the browser told it.
+    async fetchReminderSettings() {
+      return (await call('/api/account/notifications/reminders')).json()
+    },
+
+    async setReminderSettings({ timeZone, dueReminder }) {
+      // The backend needs a zone; without one yet, the browser's.
+      return put('/api/account/notifications/reminders', {
+        timeZone: timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+        dueReminder,
+      })
     },
 
     // The link in a mail: works without a login.

@@ -7,6 +7,7 @@ import de.morfic.taskz.auth.jwt.RefreshTokenRepository;
 import de.morfic.taskz.auth.jwt.TokenService;
 import de.morfic.taskz.auth.service.AuthService;
 import de.morfic.taskz.config.WebSecurityConfig;
+import de.morfic.taskz.notification.NotificationPreferenceService;
 import de.morfic.taskz.user.UserRepository;
 import de.morfic.taskz.user.User;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -47,6 +49,8 @@ class AuthCookieTests {
     UserRepository userRepository;
     @MockitoBean
     TokenService tokenService;
+    @MockitoBean
+    NotificationPreferenceService preferences;
 
     @Test
     void loginCookiesAreStrict() throws Exception {
@@ -86,10 +90,12 @@ class AuthCookieTests {
         alice.setId(4);
         when(userRepository.findByEmail("alice@example.com")).thenReturn(Optional.of(alice));
 
-        mockMvc.perform(get("/auth/status"))
+        mockMvc.perform(get("/auth/status").header("X-Time-Zone", "Europe/Berlin"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("alice@example.com"))
                 .andExpect(jsonPath("$.name").value("Alice"))
                 .andExpect(jsonPath("$.id").value(4));
+        // The browser's zone, for when the user has none yet.
+        verify(preferences).adoptTimeZone("alice@example.com", "Europe/Berlin");
     }
 }

@@ -2,13 +2,13 @@
 import { ref } from 'vue'
 import Button from 'primevue/button'
 import ApiTokens from '@/components/ApiTokens.vue'
+import NotificationSettings from '@/components/NotificationSettings.vue'
 import AccountSessions from '@/components/AccountSessions.vue'
 import AccountDeleteDialog from '@/components/AccountDeleteDialog.vue'
 import SidebarLayout from '@/components/SidebarLayout.vue'
 import BoardsMenuButton from '@/components/BoardsMenuButton.vue'
 
-// The user's own settings: logins, API tokens, their data. Mail notifications stay out of here until
-// mail is set up on the server; the backend for them (NotificationPreferenceController) is there.
+// The user's own settings: notifications, logins, API tokens, their data.
 const deleting = ref(false)
 </script>
 
@@ -19,6 +19,11 @@ const deleting = ref(false)
         <BoardsMenuButton @click="openBoards()" />
       <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Account</h1>
     </div>
+
+    <section class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+      <h2 class="font-semibold text-slate-900 dark:text-slate-100">Notifications</h2>
+      <NotificationSettings />
+    </section>
 
     <section class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
       <h2 class="font-semibold text-slate-900 dark:text-slate-100">Logged in on</h2>

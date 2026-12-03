@@ -47,6 +47,10 @@ public class TaskNote {
     @Setter(AccessLevel.PACKAGE)
     private LocalDateTime remindAt;
 
+    // The remindAt its author was notified for (see DueReminders); a changed reminder notifies again.
+    @Setter
+    private LocalDateTime remindedFor;
+
     // The board rule that added the note (see RuleEngine), else null. Not a relation: see V12.
     @Setter(AccessLevel.PACKAGE)
     private Integer ruleId;
