@@ -54,13 +54,15 @@ class DueReminders {
         this.notifications = notifications;
     }
 
+    // Transactional here, where the scheduler calls in through the proxy: on remind(now), called from
+    // inside, it had no effect, and what was reminded wasn't saved, so reminders came every minute.
     @Scheduled(fixedDelayString = "PT1M", initialDelayString = "PT1M")
-    void remind() {
+    @Transactional
+    public void remind() {
         remind(Instant.now());
     }
 
     // The time is passed in for tests.
-    @Transactional
     void remind(Instant now) {
         LocalDateTime utc = LocalDateTime.ofInstant(now, ZoneOffset.UTC);
         LocalDateTime from = utc.minus(SEARCH);
