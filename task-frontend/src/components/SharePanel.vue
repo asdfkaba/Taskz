@@ -7,6 +7,8 @@ import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { useBoardStore } from '@/stores/board'
 import { fromApi, formatShort } from '@/utils/date'
+import { useSettingsDraft } from '@/composables/useSettingsDraft'
+import SettingsFooter from '@/components/SettingsFooter.vue'
 
 // Creates, shows and revokes the read-only share link of a board. Part of the board settings.
 const props = defineProps({ board: { type: Object, required: true } }) // { id, name }
@@ -49,25 +51,26 @@ async function createLink() {
   }
 }
 
-// What the link shows besides the board. Changes apply to the current link right away.
+// What the link shows besides the board. Saved changes apply to the current link right away.
 const OPTIONS = [
   { key: 'showAttachments', label: 'Attachments', hint: 'Viewers can open and download the files.' },
   { key: 'showNotes', label: 'Notes', hint: 'Reminders stay private.' },
   { key: 'showHistory', label: 'History', hint: 'Who changed what and when.' },
 ]
+const options = useSettingsDraft(
+  () => share.value && {
+    showAttachments: share.value.showAttachments,
+    showNotes: share.value.showNotes,
+    showHistory: share.value.showHistory,
+    hideNames: share.value.hideNames,
+  },
+  async (draft) => {
+    share.value = await store.updateShareOptions(props.board.id, draft)
+  },
+  { errorTitle: 'Could not save the settings' },
+)
 // Only matters while one of the options above shows something with names.
-const namesShown = computed(() => OPTIONS.some((o) => share.value?.[o.key]))
-
-async function setOption(key, value) {
-  const before = share.value[key]
-  share.value = { ...share.value, [key]: value }
-  try {
-    share.value = await store.updateShareOptions(props.board.id, { [key]: value })
-  } catch (err) {
-    share.value = { ...share.value, [key]: before }
-    showError('Could not save the setting', err)
-  }
-}
+const namesShown = computed(() => OPTIONS.some((o) => options.draft.value?.[o.key]))
 
 async function copyLink() {
   try {
@@ -102,6 +105,7 @@ function askStop() {
       busy.value = true
       try {
         await store.revokeShare(props.board.id)
+        options.discard()
         share.value = null
         toast.add({ severity: 'success', summary: 'Sharing stopped', life: 2500 })
       } catch (err) {
@@ -145,15 +149,15 @@ function askStop() {
         <Button label="Copy" icon="pi pi-copy" class="shrink-0" @click="copyLink" />
       </div>
       <p v-if="created" class="text-xs text-slate-500 dark:text-slate-400">Created {{ formatShort(created) }}</p>
-      <fieldset class="flex flex-col gap-2" :disabled="busy">
+      <form class="flex flex-col gap-3" @submit.prevent="options.submit">
+      <fieldset class="flex flex-col gap-2" :disabled="busy || options.saving.value">
         <legend class="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">Also show in each task</legend>
         <div v-for="option in OPTIONS" :key="option.key" class="flex items-start gap-2">
           <Checkbox
-            :modelValue="share[option.key]"
+            v-model="options.draft.value[option.key]"
             binary
             :inputId="`share-${option.key}`"
             class="mt-0.5"
-            @update:modelValue="setOption(option.key, $event)"
           />
           <label :for="`share-${option.key}`" class="flex flex-col text-sm text-slate-700 dark:text-slate-300">
             {{ option.label }}
@@ -162,12 +166,11 @@ function askStop() {
         </div>
         <div class="flex items-start gap-2">
           <Checkbox
-            :modelValue="share.hideNames"
+            v-model="options.draft.value.hideNames"
             binary
             inputId="share-hideNames"
             class="mt-0.5"
             :disabled="!namesShown"
-            @update:modelValue="setOption('hideNames', $event)"
           />
           <label for="share-hideNames" class="flex flex-col text-sm text-slate-700 dark:text-slate-300" :class="{ 'opacity-60': !namesShown }">
             Hide names
@@ -175,6 +178,13 @@ function askStop() {
           </label>
         </div>
       </fieldset>
+      <SettingsFooter
+        :dirty="options.dirty.value"
+        :saving="options.saving.value"
+        :saved="options.saved.value"
+        @discard="options.discard"
+      />
+      </form>
       <div class="flex flex-wrap gap-2">
         <Button
           label="Replace link"

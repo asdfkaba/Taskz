@@ -145,7 +145,7 @@ const SECTIONS = [
     intro: 'A link that shows the board to anyone, without a login and without letting them change anything.',
     points: [
       ['Create', 'In the board’s Settings under Share link. The board behind it updates live, too.'],
-      ['What it shows', 'Tasks with their descriptions, labels, due dates and checklists. Under “Also show in each task” you can add attachments, notes (without reminders) and the history, and with “Hide names” leave out who uploaded, wrote or changed something. A change applies to the link right away.'],
+      ['What it shows', 'Tasks with their descriptions, labels, due dates and checklists. Under “Also show in each task” you can add attachments, notes (without reminders) and the history, and with “Hide names” leave out who uploaded, wrote or changed something. Once saved, a change applies to the link right away.'],
       ['Take it back', '“Stop sharing” ends it; “Replace link” makes a new one with the same settings, and the old one stops working.'],
     ],
   },
@@ -176,7 +176,7 @@ const SECTIONS = [
     id: 'account',
     title: 'Account',
     icon: 'pi pi-user',
-    intro: 'Your icon at the top right opens a menu with your account settings and the logout.',
+    intro: 'Your icon at the top right opens a menu with your account settings and the logout. In the account and board settings, changes to names, the template, notifications and share options take effect once you press Save; Discard brings back what was saved, and leaving with unsaved changes asks first.',
     points: [
       ['Notifications', 'When due tasks remind you, your time zone, and mail.'],
       ['Logged in on', 'The devices you are logged in on; you can log out single ones or all others.'],

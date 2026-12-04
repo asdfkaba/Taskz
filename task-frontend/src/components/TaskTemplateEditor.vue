@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Textarea from 'primevue/textarea'
-import Button from 'primevue/button'
-import { useToast } from 'primevue/usetoast'
 import { useBoardStore } from '@/stores/board'
+import { useSettingsDraft } from '@/composables/useSettingsDraft'
+import SettingsFooter from '@/components/SettingsFooter.vue'
 import { renderMarkdown } from '@/utils/markdown'
 import MarkdownHelp from '@/components/MarkdownHelp.vue'
 
@@ -13,31 +13,20 @@ import MarkdownHelp from '@/components/MarkdownHelp.vue'
 const MAX_LENGTH = 10000
 
 const store = useBoardStore()
-const toast = useToast()
 
-const text = ref(store.taskTemplate ?? '')
-const mode = ref('write') // 'write' | 'preview'
-const busy = ref(false)
-const previewHtml = computed(() => renderMarkdown(text.value))
 // The backend stores the template trimmed, and an empty one as null.
-const changed = computed(() => (text.value.trim() || null) !== (store.taskTemplate ?? null))
-
-async function save() {
-  busy.value = true
-  try {
-    await store.setTaskTemplate(text.value)
-    text.value = store.taskTemplate ?? ''
-    toast.add({ severity: 'success', summary: store.taskTemplate ? 'Template saved' : 'Template removed', life: 2500 })
-  } catch (err) {
-    toast.add({ severity: 'error', summary: 'Could not save the template', detail: err.message, life: 5000 })
-  } finally {
-    busy.value = false
-  }
-}
+const template = useSettingsDraft(
+  () => store.taskTemplate ?? '',
+  (draft) => store.setTaskTemplate(draft),
+  { same: (draft, stored) => draft.trim() === stored, errorTitle: 'Could not save the template' },
+)
+const text = template.draft
+const mode = ref('write') // 'write' | 'preview'
+const previewHtml = computed(() => renderMarkdown(text.value))
 </script>
 
 <template>
-  <form class="flex flex-col gap-1.5" @submit.prevent="save">
+  <form class="flex flex-col gap-1.5" @submit.prevent="template.submit">
     <div class="flex items-end justify-between gap-2">
       <label for="task-template" class="text-sm text-slate-600 dark:text-slate-400">
         New tasks on this board start with this description. Leave it empty for none.
@@ -77,14 +66,11 @@ async function save() {
       <p v-else class="text-sm text-slate-400 dark:text-slate-500">Nothing to preview</p>
     </div>
     <MarkdownHelp />
-    <Button
-      type="submit"
-      label="Save template"
-      icon="pi pi-check"
-      size="small"
-      class="self-end"
-      :disabled="!changed"
-      :loading="busy"
+    <SettingsFooter
+      :dirty="template.dirty.value"
+      :saving="template.saving.value"
+      :saved="template.saved.value"
+      @discard="template.discard"
     />
   </form>
 </template>

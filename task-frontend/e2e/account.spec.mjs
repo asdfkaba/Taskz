@@ -26,22 +26,29 @@ test('Account', async ({ browser }) => {
     ensure((await page.title()).startsWith('Account'), await page.title())
   })
 
-  await test.step('reminders, time zone and mail are saved', async () => {
+  await test.step('reminders, time zone and mail are saved together with Save', async () => {
     const settings = account().getByTestId('notification-settings')
     await settings.waitFor()
+    ensure(await settings.getByRole('button', { name: 'Save' }).isDisabled(), 'save enabled without change')
     await settings.getByLabel('Remind me of due tasks').click()
     await page.getByRole('option', { name: '1 hour before' }).click()
-    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).reminders.dueReminder === 'HOUR_BEFORE', BASE)
-
     await settings.getByLabel('Time zone').click()
     await page.getByRole('searchbox').fill('New_York')
     await page.getByRole('option', { name: 'America/New_York' }).click()
-    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).reminders.timeZone === 'America/New_York', BASE)
-    ensure((await state()).reminders.dueReminder === 'HOUR_BEFORE', 'lead lost when changing the zone')
-
     await settings.getByRole('radio', { name: /^Daily summary/ }).click()
-    await page.waitForFunction(async (base) => (await (await fetch(`${base}/api/__state`)).json()).mail.delivery === 'DAILY', BASE)
+    await settings.getByText('Unsaved changes').waitFor()
+    ensure((await state()).reminders.dueReminder === 'DAY_BEFORE', 'saved before Save')
+
+    await settings.getByRole('button', { name: 'Save' }).click()
+    await settings.getByRole('status').getByText('Saved').waitFor()
+    const saved = await state()
+    ensure(saved.reminders.dueReminder === 'HOUR_BEFORE' && saved.reminders.timeZone === 'America/New_York', JSON.stringify(saved.reminders))
+    ensure(saved.mail.delivery === 'DAILY', saved.mail.delivery)
     await page.screenshot({ path: `${test.info().outputDir}/notification-settings.png` })
+
+    await settings.getByRole('radio', { name: /^Right away/ }).click()
+    await settings.getByRole('button', { name: 'Discard' }).click()
+    ensure(await settings.getByRole('radio', { name: /^Daily summary/ }).isChecked(), 'not discarded')
 
     await fetch(`${BASE}/api/__mail`, { method: 'POST', body: JSON.stringify({ available: false }) })
     await page.reload()
