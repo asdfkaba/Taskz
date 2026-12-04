@@ -94,6 +94,21 @@ class NotificationServiceTests {
     }
 
     @Test
+    void openingATaskReadsWhatIsAboutIt() {
+        service.notify(List.of(alice), "About the task", null, task);
+        service.notify(List.of(alice), "Again about the task", null, task);
+        service.notify(List.of(alice), "About nothing", null, null);
+        service.notify(List.of(bob), "Bob's about the task", null, task);
+
+        service.markTaskRead(task.getId(), ALICE);
+        em.clear();
+
+        assertThat(listOf(ALICE)).extracting(NotificationDto::read).containsExactly(false, true, true);
+        assertThat(service.notificationsOf(ALICE, List.of()).unseen()).isEqualTo(1);
+        assertThat(service.notificationsOf(BOB, List.of()).unseen()).isEqualTo(1);
+    }
+
+    @Test
     void seenClearsTheCountButNotTheUnreadMarks() {
         service.notify(List.of(alice), "One", null, null);
         service.notify(List.of(alice), "Two", null, null);

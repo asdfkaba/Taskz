@@ -111,7 +111,7 @@ class MailChannelTests {
         notifyAlice("Please review the offer");
 
         assertThat(outbox.sent).singleElement().satisfies(message -> {
-            assertThat(message.getSubject()).isEqualTo("Taskz: Please review the offer");
+            assertThat(message.getSubject()).isEqualTo("Acme: Please review the offer");
             assertThat(message.getAllRecipients()[0].toString()).isEqualTo(ALICE);
             String body = text(message);
             assertThat(body).contains("Please review the offer", "Acme · " + board.getName(),

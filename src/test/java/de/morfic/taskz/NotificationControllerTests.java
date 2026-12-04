@@ -62,6 +62,8 @@ class NotificationControllerTests {
         verify(service).markAllSeen(ALICE);
         mockMvc.perform(post("/notifications/5/read")).andExpect(status().isNoContent());
         verify(service).markRead(5, ALICE);
+        mockMvc.perform(post("/notifications/task/7/read")).andExpect(status().isNoContent());
+        verify(service).markTaskRead(7, ALICE);
         mockMvc.perform(post("/notifications/read-all")).andExpect(status().isNoContent());
         verify(service).markAllRead(ALICE);
     }

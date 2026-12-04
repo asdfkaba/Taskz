@@ -38,6 +38,13 @@ public class NotificationController {
         service.markRead(id, currentUserEmail());
     }
 
+    // When the user opens a task, however they got there.
+    @PostMapping("/notifications/task/{taskId}/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void markTaskRead(@PathVariable("taskId") int taskId) {
+        service.markTaskRead(taskId, currentUserEmail());
+    }
+
     @PostMapping("/notifications/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void markAllRead() {

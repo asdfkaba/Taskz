@@ -169,7 +169,7 @@ const SECTIONS = [
       ['Where they come from', 'From automations that notify people, e.g. “Ready for review” when a task enters a column; from tasks that are due soon, for everyone on the board; and from your note reminders.'],
       ['Due tasks', 'By default you hear of a task 24 hours before it is due. Under Settings → Notifications choose 1 hour before, when due, or off, and your time zone; it starts as your browser’s.'],
       ['By mail', 'Under Settings → Notifications you can also get them by mail, right away or as a daily or weekly summary, if mail is set up on the server. Every mail has a link to stop them.'],
-      ['Reading them', 'The number counts what you have not seen yet. A click on a message opens its task; the dot stays until you clicked it or chose “Mark all read”.'],
+      ['Reading them', 'The number counts what you have not seen yet. A click on a message opens its task; the dot stays until you clicked it, opened its task some other way (e.g. from a mail or the board) or chose “Mark all read”.'],
     ],
   },
   {
