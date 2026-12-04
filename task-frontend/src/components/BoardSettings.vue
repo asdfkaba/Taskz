@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
-import { useToast } from 'primevue/usetoast'
 import { useBoardStore } from '@/stores/board'
+import { useSettingsDraft } from '@/composables/useSettingsDraft'
+import SettingsFooter from '@/components/SettingsFooter.vue'
 import TaskTemplateEditor from '@/components/TaskTemplateEditor.vue'
 import LabelPicker from '@/components/LabelPicker.vue'
 import SharePanel from '@/components/SharePanel.vue'
@@ -20,48 +21,37 @@ const MAX_NAME_LENGTH = 50
 
 const store = useBoardStore()
 const router = useRouter()
-const toast = useToast()
 
 // { id, name, slug } of the open board, from the board list.
 const boardSummary = computed(() => store.boards.find((b) => b.id === store.board?.id) ?? null)
 
-const name = ref(store.board?.name ?? '')
-const renaming = ref(false)
-watch(
-  () => store.board?.name,
-  (current) => (name.value = current ?? ''),
-)
-const canRename = computed(() => {
-  const trimmed = name.value.trim()
-  return trimmed.length > 0 && trimmed !== store.board?.name && !renaming.value
-})
-
-async function rename() {
-  if (!canRename.value) return
-  renaming.value = true
-  try {
-    const board = await store.renameBoard(store.board.id, name.value.trim())
+const name = useSettingsDraft(
+  () => store.board?.name ?? '',
+  async (draft) => {
+    const board = await store.renameBoard(store.board.id, draft.trim())
     router.replace({ name: 'board-settings', params: { slug: board.slug } })
-    toast.add({ severity: 'success', summary: 'Board renamed', life: 2500 })
-  } catch (err) {
-    toast.add({ severity: 'error', summary: 'Could not rename the board', detail: err.message, life: 5000 })
-  } finally {
-    renaming.value = false
-  }
-}
+  },
+  { same: (draft, stored) => draft.trim() === stored, errorTitle: 'Could not rename the board' },
+)
 </script>
 
 <template>
   <div class="flex max-w-4xl flex-col gap-4" data-testid="board-settings">
     <section class="flex flex-col gap-3 rounded-xl border bg-white p-4 dark:bg-slate-900 border-slate-200 dark:border-slate-800" aria-labelledby="settings-name">
       <h2 id="settings-name" class="text-base font-semibold text-slate-900 dark:text-slate-100">Name</h2>
-      <form class="flex gap-2" @submit.prevent="rename">
-        <InputText v-model="name" :maxlength="MAX_NAME_LENGTH" aria-label="Board name" fluid />
-        <Button type="submit" label="Rename" class="shrink-0" :disabled="!canRename" :loading="renaming" />
+      <form class="flex flex-col gap-3" @submit.prevent="name.submit">
+        <InputText v-model="name.draft.value" :maxlength="MAX_NAME_LENGTH" aria-label="Board name" fluid />
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          The board's address changes with its name. Share links keep working.
+        </p>
+        <SettingsFooter
+          :dirty="name.dirty.value"
+          :saving="name.saving.value"
+          :saved="name.saved.value"
+          :valid="name.draft.value.trim().length > 0"
+          @discard="name.discard"
+        />
       </form>
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        The board's address changes with its name. Share links keep working.
-      </p>
     </section>
 
     <section class="flex flex-col gap-3 rounded-xl border bg-white p-4 dark:bg-slate-900 border-slate-200 dark:border-slate-800" aria-labelledby="settings-template">

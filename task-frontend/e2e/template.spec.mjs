@@ -36,17 +36,17 @@ test('Task template', async ({ browser }) => {
   await test.step('setting the template with preview', async () => {
     await openSettings()
     ensure((await page.locator('#task-template').inputValue()) === '', 'not empty')
-    ensure(await templateSection().getByRole('button', { name: 'Save template' }).isDisabled(), 'save enabled without change')
+    ensure(await templateSection().getByRole('button', { name: 'Save' }).isDisabled(), 'save enabled without change')
     await page.locator('#task-template').fill(`\n${TEMPLATE}\n\n`)
     await templateSection().getByRole('button', { name: 'preview' }).click()
     ensure((await page.getByTestId('template-preview').locator('h2, li').count()) === 3, 'preview')
     await page.screenshot({ path: `${test.info().outputDir}/tp-1-settings.png` })
-    await templateSection().getByRole('button', { name: 'Save template' }).click()
-    await page.locator('.p-toast').getByText('Template saved').waitFor()
+    await templateSection().getByRole('button', { name: 'Save' }).click()
+    await templateSection().getByRole('status').getByText('Saved').waitFor()
     ensure((await state()).board.taskTemplate === TEMPLATE, JSON.stringify((await state()).board.taskTemplate))
     await templateSection().getByRole('button', { name: 'write' }).click()
     ensure((await page.locator('#task-template').inputValue()) === TEMPLATE, 'not shown trimmed')
-    ensure(await templateSection().getByRole('button', { name: 'Save template' }).isDisabled(), 'save enabled after saving')
+    ensure(await templateSection().getByRole('button', { name: 'Save' }).isDisabled(), 'save enabled after saving')
     await backToBoard()
   })
 
@@ -88,8 +88,8 @@ test('Task template', async ({ browser }) => {
 
   await test.step('emptying it removes the template', async () => {
     await page.locator('#task-template').fill('   ')
-    await templateSection().getByRole('button', { name: 'Save template' }).click()
-    await page.locator('.p-toast').getByText('Template removed').waitFor()
+    await templateSection().getByRole('button', { name: 'Save' }).click()
+    await templateSection().getByRole('status').getByText('Saved').waitFor()
     ensure((await state()).board.taskTemplate === null, 'still set')
     await backToBoard()
     await page.getByRole('button', { name: 'New task' }).click()

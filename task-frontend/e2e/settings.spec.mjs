@@ -35,23 +35,41 @@ test('Board settings', async ({ browser }) => {
   })
 
   await test.step('renaming changes name, address and sidebar', async () => {
-    const rename = section('Name').getByRole('button', { name: 'Rename' })
-    ensure(await rename.isDisabled(), 'rename enabled without change')
+    const rename = section('Name').getByRole('button', { name: 'Save' })
+    ensure(await rename.isDisabled(), 'save enabled without change')
     await page.getByRole('textbox', { name: 'Board name' }).fill('  Job hunt ')
+    await section('Name').getByText('Unsaved changes').waitFor()
     await rename.click()
     await page.waitForURL((u) => u.pathname === '/boards/job-hunt/settings')
-    await page.locator('.p-toast').getByText('Board renamed').waitFor()
+    await section('Name').getByRole('status').getByText('Saved').waitFor()
     ensure((await page.locator('h1').innerText()).trim() === 'Job hunt', 'heading')
     ensure((await sidebarLink().innerText()).trim() === 'Job hunt', 'sidebar')
     ensure((await page.title()) === 'Settings · Job hunt · Taskz', await page.title())
     ensure((await state()).board.name === 'Job hunt', 'not saved')
-    ensure(await rename.isDisabled(), 'rename enabled after saving')
+    ensure(await rename.isDisabled(), 'save enabled after saving')
   })
 
-  await test.step('an empty name is not sent', async () => {
+  await test.step('an empty name is not sent; Discard brings the saved one back', async () => {
     await page.getByRole('textbox', { name: 'Board name' }).fill('   ')
-    ensure(await section('Name').getByRole('button', { name: 'Rename' }).isDisabled(), 'rename enabled')
-    await page.getByRole('textbox', { name: 'Board name' }).fill('Job hunt')
+    ensure(await section('Name').getByRole('button', { name: 'Save' }).isDisabled(), 'save enabled')
+    await section('Name').getByRole('button', { name: 'Discard' }).click()
+    ensure((await page.getByRole('textbox', { name: 'Board name' }).inputValue()) === 'Job hunt', 'not discarded')
+  })
+
+  await test.step('leaving with unsaved changes asks first', async () => {
+    await page.getByRole('textbox', { name: 'Board name' }).fill('Half typed')
+    await sidebarLink().click()
+    const ask = page.getByRole('alertdialog')
+    await ask.getByText('Leave without saving your changes?').waitFor()
+    await ask.getByRole('button', { name: 'Stay' }).click()
+    await ask.waitFor({ state: 'detached' })
+    ensure(new URL(page.url()).pathname === '/boards/job-hunt/settings', 'left without asking')
+    await sidebarLink().click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Leave' }).click()
+    await page.waitForURL((u) => u.pathname === '/boards/job-hunt')
+    ensure((await state()).board.name === 'Job hunt', 'saved without asking')
+    await page.getByRole('button', { name: 'Board settings' }).click()
+    await section('Name').waitFor()
   })
 
   await test.step('the settings page opens directly after a reload', async () => {

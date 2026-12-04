@@ -53,6 +53,8 @@ test('Share link shows attachments, notes and history only when the owner allows
       ensure(!(await box.isChecked()), `${name} ticked before`)
       await box.check()
     }
+    ensure(!(await (await fetch(`${BASE}/api/__state`)).json()).share.showNotes, 'saved before Save')
+    await page.getByRole('region', { name: 'Share link' }).getByRole('button', { name: 'Save' }).click()
     await page.waitForFunction(async () => {
       const s = (await (await fetch('/api/__state')).json()).share
       return s.showAttachments && s.showNotes && s.showHistory
@@ -89,6 +91,7 @@ test('Share link shows attachments, notes and history only when the owner allows
 
   await test.step('"Hide names" leaves out who did what', async () => {
     await page.getByRole('checkbox', { name: 'Hide names' }).check()
+    await page.getByRole('region', { name: 'Share link' }).getByRole('button', { name: 'Save' }).click()
     await page.waitForFunction(async () => (await (await fetch('/api/__state')).json()).share.hideNames)
     await guest.waitForTimeout(500) // the live update
     await openTask()
@@ -102,6 +105,7 @@ test('Share link shows attachments, notes and history only when the owner allows
 
   await test.step('unticking hides them again, and the link stays the same', async () => {
     await page.getByRole('checkbox', { name: 'Notes' }).uncheck()
+    await page.getByRole('region', { name: 'Share link' }).getByRole('button', { name: 'Save' }).click()
     await page.waitForFunction(async () => !(await (await fetch('/api/__state')).json()).share.showNotes)
     ensure((await page.getByRole('textbox', { name: 'Share link' }).inputValue()).endsWith(share.path), 'link changed')
     await guest.waitForTimeout(500) // the live update
