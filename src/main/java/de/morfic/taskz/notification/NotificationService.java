@@ -117,6 +117,12 @@ public class NotificationService {
         repository.markAllRead(findUser(email), Instant.now());
     }
 
+    /** Cleared: gone from the bell for good, and from any summary mail still to come. */
+    @Transactional
+    public void clearAll(String email) {
+        repository.deleteAllOf(findUser(email));
+    }
+
     private User findUser(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));

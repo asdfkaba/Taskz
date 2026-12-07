@@ -51,6 +51,12 @@ public class NotificationController {
         service.markAllRead(currentUserEmail());
     }
 
+    @DeleteMapping("/notifications")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clearAll() {
+        service.clearAll(currentUserEmail());
+    }
+
     private static String currentUserEmail() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
     }

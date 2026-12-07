@@ -4,15 +4,18 @@ import { useRouter } from 'vue-router'
 import { formatDistanceToNow } from 'date-fns'
 import Button from 'primevue/button'
 import Popover from 'primevue/popover'
+import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { useNotificationStore } from '@/stores/notifications'
 import { fromApi } from '@/utils/date'
 
 // The bell in the header: the count of new notifications, and the newest ones in a popover.
 // Opening it makes them seen (the count goes); unread ones keep their dot until opened or
-// "Mark all read". An entry links to its task or board when it has one and the user can open it.
+// "Mark all read"; "Clear all" deletes them. An entry links to its task or board when it has one
+// and the user can open it.
 const store = useNotificationStore()
 const router = useRouter()
+const confirm = useConfirm()
 const toast = useToast()
 const panel = ref()
 
@@ -67,6 +70,24 @@ async function markAllRead() {
   }
 }
 
+function clearAll() {
+  panel.value.hide()
+  confirm.require({
+    header: 'Clear all notifications?',
+    message: 'They are deleted for good.',
+    icon: 'pi pi-trash',
+    rejectProps: { label: 'Cancel', severity: 'secondary', text: true },
+    acceptProps: { label: 'Clear all', severity: 'danger' },
+    accept: async () => {
+      try {
+        await store.clearAll()
+      } catch (err) {
+        toast.add({ severity: 'error', summary: 'Could not clear notifications', detail: err.message, life: 5000 })
+      }
+    },
+  })
+}
+
 const label = () => (store.unseen ? `Notifications, ${store.unseen} new` : 'Notifications')
 const relative = (at) => formatDistanceToNow(fromApi(at), { addSuffix: true })
 </script>
@@ -98,7 +119,19 @@ const relative = (at) => formatDistanceToNow(fromApi(at), { addSuffix: true })
       <div class="flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" data-testid="notifications">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Notifications</h2>
-          <Button v-if="store.anyUnread" label="Mark all read" text size="small" class="!py-0.5" @click="markAllRead" />
+          <div class="flex gap-1">
+            <Button v-if="store.anyUnread" label="Mark all read" text size="small" class="!py-0.5" @click="markAllRead" />
+            <Button
+              v-if="store.items.length"
+              label="Clear all"
+              severity="secondary"
+              text
+              size="small"
+              class="!py-0.5"
+              data-testid="notifications-clear"
+              @click="clearAll"
+            />
+          </div>
         </div>
         <p v-if="!store.items.length" class="py-4 text-center text-sm text-slate-500 dark:text-slate-400">
           No notifications yet.

@@ -143,6 +143,19 @@ class NotificationServiceTests {
     }
 
     @Test
+    void clearingRemovesOnlyYourOwn() {
+        service.notify(List.of(alice), "One", null, null);
+        service.notify(List.of(alice, bob), "Both", null, null);
+        em.flush();
+
+        service.clearAll(ALICE);
+        em.clear();
+        assertThat(listOf(ALICE)).isEmpty();
+        assertThat(service.notificationsOf(ALICE, List.of()).unseen()).isZero();
+        assertThat(listOf(BOB)).extracting(NotificationDto::text).containsExactly("Both");
+    }
+
+    @Test
     void longTextIsCutAndDeletingTheBoardDeletesItsNotifications() {
         service.notify(List.of(alice), "x".repeat(600), null, task);
         service.notify(List.of(alice), "Stays", null, null);
