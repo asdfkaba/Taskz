@@ -149,7 +149,7 @@ class FreshDatabaseMigrationTests {
                 .isEqualTo(3);
     }
 
-    // V24 takes back edited times that came from renumbering a column; run on a database stopped at V23.
+    // V24 and V25 take back edited times that came from renumbering a column; run on a database stopped at V23.
     @Test
     void editedGoesBackToTheLastEditInTheHistory() {
         PostgresTestDatabase.execute(PostgresTestDatabase.urlOf("fresh"), "CREATE DATABASE edited_v23");
@@ -163,8 +163,9 @@ class FreshDatabaseMigrationTests {
         old.update(task, 1, "bumped", 0, "2026-12-07T22:30:00Z");
         old.update(task, 2, "never edited", 1, "2026-12-07T22:30:00Z");
         old.update(task, 3, "really edited", 2, "2026-12-01T10:00:20Z");
-        old.update(task, 4, "older than history", 3, "2026-12-07T22:30:00Z");
+        old.update(task, 4, "older than history, bumped", 3, "2026-12-07T22:30:00Z");
         old.update(task, 5, "no edited", 4, null);
+        old.update(task, 6, "edited before the history", 5, "2026-10-15T09:00:00Z");
         String event = "insert into task_event (task_id, board_id, type, at, changes) values (?, 1, ?, ?::timestamptz, '{}')";
         old.update(event, 1, "CREATED", "2026-11-01T09:00:00Z");
         old.update(event, 1, "UPDATED", "2026-11-02T09:00:00Z");
@@ -178,7 +179,7 @@ class FreshDatabaseMigrationTests {
 
         assertThat(old.queryForList("select id, to_char(edited at time zone 'UTC', 'YYYY-MM-DD HH24:MI:SS') as edited from task order by id"))
                 .extracting(row -> row.get("edited"))
-                .containsExactly("2026-11-02 09:00:00", null, "2026-12-01 10:00:20", "2026-12-07 22:30:00", null);
+                .containsExactly("2026-11-02 09:00:00", null, "2026-12-01 10:00:20", null, null, "2026-10-15 09:00:00");
     }
 
     // V7: one account per email, as logins find accounts by it. Several without an email stay possible.
