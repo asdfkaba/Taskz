@@ -113,6 +113,7 @@ class TaskControllerTests {
 
         verify(historyService).recordCheckbox(task, "Cover letter", true, ALICE);
         verify(boardService).changed(task.getBoardColumn().getBoard());
+        assertThat(task.getEdited()).isNotNull();
     }
 
     @Test
@@ -264,25 +265,18 @@ class TaskControllerTests {
 
     @Test
     void cannotDeleteTaskOfOtherUser() throws Exception {
-        when(boardService.findTask(2, ALICE)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found")).when(boardService).deleteTask(2, ALICE);
 
         mockMvc.perform(delete("/tasks/2/delete"))
                 .andExpect(status().isNotFound());
-
-        verify(taskRepository, never()).delete(any());
-        verify(taskRepository, never()).deleteById(any());
     }
 
     @Test
     void deletesOwnTask() throws Exception {
-        Task task = aliceTask();
-        when(boardService.findTask(1, ALICE)).thenReturn(task);
-
         mockMvc.perform(delete("/tasks/1/delete"))
                 .andExpect(status().isOk());
 
-        verify(taskRepository).delete(task);
-        verify(boardService).changed(task.getBoardColumn().getBoard());
+        verify(boardService).deleteTask(1, ALICE);
     }
 
     @Test
@@ -464,6 +458,24 @@ class TaskControllerTests {
         verify(historyService).recordUpdate(before.capture(), any(Task.class), eq(ALICE));
         assertThat(before.getValue().title()).isEqualTo("Old title");
         verify(boardService).changed(any());
+    }
+
+    // Fields set edited when Hibernate updates the row; the checklist doesn't update it, so it's marked here.
+    @Test
+    void aChangedChecklistIsAnEditTheSameTaskIsNot() throws Exception {
+        Task task = aliceTask();
+        when(boardService.findTask(1, ALICE)).thenReturn(task);
+        when(taskRepository.save(any(Task.class))).thenAnswer(inv -> inv.getArgument(0));
+        String same = "{\"title\":\"Old title\",\"description\":\"Old description\",\"due_date\":\"2026-10-27T12:00:00\"";
+
+        mockMvc.perform(put("/tasks/1").contentType(MediaType.APPLICATION_JSON).content(same + "}"))
+                .andExpect(status().isOk());
+        assertThat(task.getEdited()).isNull();
+
+        mockMvc.perform(put("/tasks/1").contentType(MediaType.APPLICATION_JSON)
+                        .content(same + ",\"checklist\":[{\"text\":\"Cover letter\"}]}"))
+                .andExpect(status().isOk());
+        assertThat(task.getEdited()).isNotNull();
     }
 
     @Test

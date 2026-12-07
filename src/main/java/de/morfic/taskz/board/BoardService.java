@@ -318,6 +318,18 @@ public class BoardService {
         return task;
     }
 
+    /** Deletes the task; the tasks after it move up, so no gap is left for the next one to share. */
+    @Transactional
+    public void deleteTask(int taskId, String email) {
+        Task task = findTask(taskId, email);
+        historyService.recordDeleted(task, email);
+        taskRepository.delete(task);
+        if (task.getArchivedAt() == null) {
+            renumber(taskRepository.findByBoardColumnOrderByPosition(task.getBoardColumn()));
+        }
+        changed(task.getBoardColumn().getBoard());
+    }
+
     /** Puts an archived task back at the end of its column. It did not enter the column, so no rules run. */
     @Transactional
     public Task restoreTask(int taskId, String email) {
