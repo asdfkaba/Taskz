@@ -145,7 +145,7 @@ const SECTIONS = [
     intro: 'A link that shows the board to anyone, without a login and without letting them change anything.',
     points: [
       ['Create', 'In the board’s Settings under Share link. The board behind it updates live, too.'],
-      ['What it shows', 'Tasks with their descriptions, labels, due dates and checklists. Under “Also show in each task” you can add attachments, notes (without reminders) and the history, and with “Hide names” leave out who uploaded, wrote or changed something. A change applies to the link right away.'],
+      ['What it shows', 'Tasks with their descriptions, labels, due dates and checklists. Under “Also show in each task” you can add attachments, notes (without reminders) and the history, and with “Hide names” leave out who uploaded, wrote or changed something. Once saved, a change applies to the link right away.'],
       ['Take it back', '“Stop sharing” ends it; “Replace link” makes a new one with the same settings, and the old one stops working.'],
     ],
   },
@@ -169,14 +169,14 @@ const SECTIONS = [
       ['Where they come from', 'From automations that notify people, e.g. “Ready for review” when a task enters a column; from tasks that are due soon, for everyone on the board; and from your note reminders.'],
       ['Due tasks', 'By default you hear of a task 24 hours before it is due. Under Settings → Notifications choose 1 hour before, when due, or off, and your time zone; it starts as your browser’s.'],
       ['By mail', 'Under Settings → Notifications you can also get them by mail, right away or as a daily or weekly summary, if mail is set up on the server. Every mail has a link to stop them.'],
-      ['Reading them', 'The number counts what you have not seen yet. A click on a message opens its task; the dot stays until you clicked it or chose “Mark all read”. “Clear all” deletes every message in the list.'],
+      ['Reading them', 'The number counts what you have not seen yet. A click on a message opens its task; the dot stays until you clicked it, opened its task some other way (e.g. from a mail or the board) or chose “Mark all read”. “Clear all” deletes every message in the list.'],
     ],
   },
   {
     id: 'account',
     title: 'Account',
     icon: 'pi pi-user',
-    intro: 'Your icon at the top right opens a menu with your account settings and the logout.',
+    intro: 'Your icon at the top right opens a menu with your account settings and the logout. In the account and board settings, changes to names, the template, notifications and share options take effect once you press Save; Discard brings back what was saved, and leaving with unsaved changes asks first.',
     points: [
       ['Notifications', 'When due tasks remind you, your time zone, and mail.'],
       ['Logged in on', 'The devices you are logged in on; you can log out single ones or all others.'],

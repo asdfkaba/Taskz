@@ -106,6 +106,12 @@ public class NotificationService {
         repository.markAllSeen(findUser(email), Instant.now());
     }
 
+    /** The user opened the task; others' tasks and unknown ids change nothing. */
+    @Transactional
+    public void markTaskRead(int taskId, String email) {
+        repository.markTaskRead(findUser(email), taskId, Instant.now());
+    }
+
     @Transactional
     public void markAllRead(String email) {
         repository.markAllRead(findUser(email), Instant.now());

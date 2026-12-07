@@ -12,6 +12,7 @@ import { useBoardStore } from '@/stores/board'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { useTheme } from '@/composables/useTheme'
+import { useUnsavedGuard } from '@/composables/useSettingsDraft'
 
 const boardStore = useBoardStore()
 const authStore = useAuthStore()
@@ -22,6 +23,8 @@ const route = useRoute()
 const fullWidth = computed(() => route.meta.fullWidth === true)
 const toast = useToast()
 const toastStore = useToastStore()
+
+useUnsavedGuard()
 
 const theme = useTheme()
 const THEME_LABELS = {

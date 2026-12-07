@@ -51,6 +51,15 @@ export const useNotificationStore = defineStore('notifications', {
       item.read = true
     },
 
+    // The user opened the task: what is about it counts as read, however they got there.
+    async markTaskRead(taskId) {
+      await call(`/api/notifications/task/${taskId}/read`, 'POST')
+      const about = this.items.filter((item) => item.taskId === taskId && !item.read)
+      about.forEach((item) => (item.read = true))
+      // Read ones are seen too; the server knows how many unseen are left.
+      if (about.length && this.unseen) await this.load()
+    },
+
     async markAllRead() {
       await call('/api/notifications/read-all', 'POST')
       this.items.forEach((item) => (item.read = true))

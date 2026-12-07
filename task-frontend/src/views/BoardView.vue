@@ -10,6 +10,7 @@ import { useToast } from 'primevue/usetoast'
 import Toast from 'primevue/toast'
 import { useMoveUndo } from '@/composables/useMoveUndo'
 import { useBoardStore } from '@/stores/board'
+import { useNotificationStore } from '@/stores/notifications'
 import { useAuthStore } from '@/stores/auth'
 import TaskCard from '@/components/TaskCard.vue'
 import BoardFilter from '@/components/BoardFilter.vue'
@@ -352,10 +353,14 @@ function openCreateTask(columnId) {
   taskDialogVisible.value = true
 }
 
+const notificationStore = useNotificationStore()
+
 function openTask(task, mode = 'view') {
   editingTask.value = task
   taskDialogMode.value = mode
   taskDialogVisible.value = true
+  // Not worth an error for the user: at worst the bell keeps its mark.
+  notificationStore.markTaskRead(task.id).catch(() => {})
 }
 
 // ---- Task menu ----

@@ -33,6 +33,13 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
     @Query("delete from Notification n where n.user = :user")
     int deleteAllOf(User user);
 
+    // The user opened the task: what is about it counts as read.
+    @Modifying
+    @Query("""
+            update Notification n set n.readAt = :now, n.seenAt = coalesce(n.seenAt, :now)
+            where n.user = :user and n.task.id = :taskId and n.readAt is null""")
+    int markTaskRead(User user, int taskId, Instant now);
+
     // Loads and removes them, so none stays in the session pointing at the deleted board.
     void deleteByBoard(Board board);
 }
