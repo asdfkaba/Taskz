@@ -1,5 +1,5 @@
 // The bell: notifications arrive live on an open board; opening the bell makes them seen (the count goes),
-// reading is separate; they link to their task (or nothing);
+// reading is separate; "Clear all" deletes them; they link to their task (or nothing);
 // NOTIFY automations pick board members and skip whoever moved the task.
 import { test } from '@playwright/test'
 import { BASE, dialogOpened, resetMock, runWaitingRules } from './support.mjs'
@@ -78,6 +78,17 @@ test('Notifications', async ({ browser }) => {
     await list().locator('[data-read="false"]').waitFor({ state: 'detached' })
     ensure((await state()).notifications.every((n) => n.read), 'not all read')
     ensure((await list().getByRole('button', { name: 'Mark all read' }).count()) === 0, 'button without unread')
+    await page.keyboard.press('Escape')
+  })
+
+  await test.step('clear all deletes them after asking', async () => {
+    await bell().click()
+    await list().getByRole('button', { name: 'Clear all' }).click()
+    await page.locator('.p-confirmdialog').getByRole('button', { name: 'Clear all' }).click()
+    await page.waitForFunction(async (base) => !(await (await fetch(`${base}/api/__state`)).json()).notifications.length, BASE)
+    await bell().click()
+    await list().getByText('No notifications yet.').waitFor()
+    ensure((await list().getByRole('button', { name: 'Clear all' }).count()) === 0, 'button without notifications')
     await page.keyboard.press('Escape')
   })
 

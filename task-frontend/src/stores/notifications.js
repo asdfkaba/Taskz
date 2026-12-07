@@ -57,6 +57,12 @@ export const useNotificationStore = defineStore('notifications', {
       this.unseen = 0
     },
 
+    async clearAll() {
+      await call('/api/notifications', 'DELETE')
+      this.items = []
+      this.unseen = 0
+    },
+
     // Mail besides the bell: { available, address, delivery: 'OFF' | 'IMMEDIATE' | 'DAILY' | 'WEEKLY' }.
     async fetchMailSettings() {
       return (await call('/api/account/notifications/mail')).json()

@@ -29,6 +29,10 @@ public interface NotificationRepository extends JpaRepository<Notification, Inte
             where n.user = :user and n.readAt is null""")
     int markAllRead(User user, Instant now);
 
+    @Modifying
+    @Query("delete from Notification n where n.user = :user")
+    int deleteAllOf(User user);
+
     // Loads and removes them, so none stays in the session pointing at the deleted board.
     void deleteByBoard(Board board);
 }

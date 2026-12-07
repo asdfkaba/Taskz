@@ -255,6 +255,10 @@ function api(method, url, body) {
     notifications.forEach((n) => Object.assign(n, { seen: true, read: true }))
     return [204, null]
   }
+  if (method === 'DELETE' && p === '/notifications') {
+    notifications.splice(0)
+    return [204, null]
+  }
   if (method === 'GET' && p === '/account/tokens') return [200, apiTokens]
   if (method === 'POST' && p === '/account/tokens') {
     const name = body.name?.trim()
