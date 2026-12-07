@@ -12,6 +12,7 @@ import org.hibernate.annotations.Formula;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -98,8 +99,36 @@ public class Task {
     protected void onCreate() {
         this.created = Instant.now();
     }
+    // The fields as loaded, to tell a real edit from a new place in the column (see onUpdate).
+    @Transient
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private List<Object> stored;
+
+    // Everything an update can change except the position. Labels and checklist are collections,
+    // which don't make Hibernate update the row: their changes call markEdited.
+    private List<Object> editedFields() {
+        return Arrays.asList(title, due_date, description, archivedAt, columnEntered,
+                boardColumn == null ? null : boardColumn.getId(), user == null ? null : user.getId());
+    }
+
+    public void markEdited() {
+        this.edited = Instant.now();
+    }
+
+    @PostLoad
+    @PostPersist
+    @PostUpdate
+    protected void remember() {
+        stored = editedFields();
+    }
+
+    // Moving within the column (or the others moving up or down around it) is no edit; entering
+    // another column is.
     @PreUpdate
     protected void onUpdate() {
-        this.edited = Instant.now();
+        if (!editedFields().equals(stored)) {
+            this.edited = Instant.now();
+        }
     }
 }

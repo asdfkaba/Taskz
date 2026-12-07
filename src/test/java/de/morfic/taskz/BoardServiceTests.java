@@ -141,6 +141,49 @@ class BoardServiceTests {
         assertThat(titlesIn(doing)).containsExactly("X", "B", "Y");
     }
 
+    // Only the moved task counts as edited, and only when it entered another column.
+    @Test
+    void movingEditsOnlyATaskThatChangedColumn() {
+        Task a = addTask("A", todo);
+        addTask("B", todo);
+        addTask("C", todo);
+        addTask("X", doing);
+        em.flush();
+
+        boardService.moveTask(a.getId(), todo.getId(), 2, ALICE);
+        em.flush();
+        em.clear();
+        assertThat(taskRepository.findAll()).allMatch(t -> t.getEdited() == null);
+
+        boardService.moveTask(a.getId(), doing.getId(), 0, ALICE);
+        em.flush();
+        em.clear();
+        assertThat(taskRepository.findAll())
+                .extracting(Task::getTitle, t -> t.getEdited() != null)
+                .containsExactlyInAnyOrder(tuple("A", true), tuple("B", false), tuple("C", false), tuple("X", false));
+
+        Task b = taskRepository.findAll().stream().filter(t -> t.getTitle().equals("B")).findFirst().orElseThrow();
+        b.setTitle("B2");
+        em.flush();
+        em.clear();
+        assertThat(taskRepository.findById(b.getId()).orElseThrow().getEdited()).isNotNull();
+    }
+
+    // Before, a deleted task left a gap, the next task got the position of the last one, and their
+    // order was left to the database.
+    @Test
+    void deletingClosesTheGap() {
+        addTask("A", todo);
+        Task b = addTask("B", todo);
+        addTask("C", todo);
+        em.flush();
+
+        boardService.deleteTask(b.getId(), ALICE);
+        addTask("D", todo);
+
+        assertThat(titlesIn(todo)).containsExactly("A", "C", "D");
+    }
+
     @Test
     void movePositionBeyondEndPutsTaskLast() {
         Task a = addTask("A", todo);

@@ -95,6 +95,9 @@ public class TaskController {
         copyEditableFields(input, task);
         applyLabels(input, task);
         applyChecklist(input, task);
+        if (!before.equals(TaskHistoryService.Snapshot.of(task))) {
+            task.markEdited();
+        }
         Task saved = repository.save(task);
         historyService.recordUpdate(before, saved, currentUserEmail());
         boardService.changed(saved.getBoardColumn().getBoard());
@@ -116,6 +119,7 @@ public class TaskController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Checklist item not found"));
         if (item.isChecked() != input.checked()) {
             item.setChecked(input.checked());
+            task.markEdited();
             historyService.recordCheckbox(task, item.getText(), input.checked(), currentUserEmail());
             // This tick completed the checklist: the column's rules for that run, and may move the task.
             if (task.getChecklist().stream().allMatch(ChecklistItem::isChecked)) {
@@ -163,10 +167,7 @@ public class TaskController {
     // Also how an archived task is deleted for good.
     @DeleteMapping("/{id}/delete")
     public void deleteTask(@PathVariable("id") int id) {
-        Task task = findTask(id);
-        historyService.recordDeleted(task, currentUserEmail());
-        repository.delete(task);
-        boardService.changed(task.getBoardColumn().getBoard());
+        boardService.deleteTask(id, currentUserEmail());
     }
 
     // Newest first. Share links read it through BoardShareController.

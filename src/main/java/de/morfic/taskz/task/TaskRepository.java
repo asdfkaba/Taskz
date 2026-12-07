@@ -18,7 +18,7 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
 
     // Archived tasks are left out unless a query says otherwise: they are not on the board.
 
-    @Query("select t from Task t where t.boardColumn = :column and t.archivedAt is null order by t.position")
+    @Query("select t from Task t where t.boardColumn = :column and t.archivedAt is null order by t.position, t.id")
     List<Task> findByBoardColumnOrderByPosition(BoardColumn column);
 
     @Query("select count(t) from Task t where t.boardColumn = :column and t.archivedAt is null")
@@ -30,7 +30,7 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
     @Query("""
             select t from Task t where t.boardColumn = :column and t.archivedAt is null
               and t.columnEntered > :after and t.columnEntered <= :until
-            order by t.position""")
+            order by t.position, t.id""")
     List<Task> findEnteredBetween(BoardColumn column, Instant after, Instant until);
 
     // With the archived ones, for deleting the board.
@@ -47,7 +47,7 @@ public interface TaskRepository extends JpaRepository<Task, Integer> {
 
     @Query("""
             select t from Task t where t.boardColumn.board = :board and t.archivedAt is null
-            order by t.boardColumn.position, t.position""")
+            order by t.boardColumn.position, t.position, t.id""")
     List<Task> findByBoardInOrder(Board board);
 
     // Tasks with a due date, soonest first. The last column of a board counts as done, unless it is the only one.

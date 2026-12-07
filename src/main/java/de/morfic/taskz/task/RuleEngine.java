@@ -91,6 +91,9 @@ public class RuleEngine {
         for (BoardRule rule : rules) {
             apply(rule, task, email, zone);
         }
+        if (!before.equals(TaskHistoryService.Snapshot.of(task))) {
+            task.markEdited();
+        }
         taskRepository.save(task);
         historyService.recordAutomation(before, task);
     }
