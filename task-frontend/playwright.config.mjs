@@ -21,6 +21,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     browserName: 'chromium',
+    // A click or waitFor that hangs fails after 30 s instead of using up the whole test timeout;
+    // the longest wait a test means to make is 5 s.
+    actionTimeout: 30_000,
     trace: 'retain-on-failure',
     // Locally a system Chromium can be used instead of `npx playwright install chromium`.
     launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
