@@ -74,8 +74,6 @@ public class ApiTokenFilter extends OncePerRequestFilter {
                     "Uploads a file to a task, sent as multipart/form-data in the field \"file\"."),
             new Endpoint("DELETE", "/api/attachments/{key}", ApiScope.ATTACHMENTS_WRITE,
                     "Deletes an attachment and its file; no body."),
-            new Endpoint("DELETE", "/api/attachments/{key}", ApiScope.ATTACHMENTS_REMOVE,
-                    "Deletes an attachment and its file; no body."),
             new Endpoint("GET", "/api/tasks/{id}/notes", ApiScope.NOTES_READ,
                     "Lists a task's notes, newest first."),
             new Endpoint("POST", "/api/tasks/{id}/notes", ApiScope.NOTES_WRITE,

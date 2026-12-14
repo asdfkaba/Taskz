@@ -49,7 +49,6 @@ class ApiTokenFilterTests {
     static final String WRITE = "taskz_write";
     static final String FILES = "taskz_files";
     static final String NOTES = "taskz_notes";
-    static final String REMOVE = "taskz_remove";
 
     @Autowired MockMvc mockMvc;
 
@@ -69,7 +68,6 @@ class ApiTokenFilterTests {
         when(apiTokenService.authenticate(WRITE)).thenReturn(
                 token(ApiScope.TASKS_CREATE, ApiScope.TASKS_UPDATE, ApiScope.TASKS_MOVE, ApiScope.CHECKLIST_CHECK));
         when(apiTokenService.authenticate(FILES)).thenReturn(token(ApiScope.ATTACHMENTS_READ, ApiScope.ATTACHMENTS_WRITE));
-        when(apiTokenService.authenticate(REMOVE)).thenReturn(token(ApiScope.ATTACHMENTS_REMOVE));
         when(apiTokenService.authenticate(NOTES)).thenReturn(token(ApiScope.NOTES_READ, ApiScope.NOTES_WRITE));
         // Requests that pass the chain arrive as the token's user, and the mocked lookups say 404.
         when(boardService.findTask(anyInt(), eq("alice@example.com"))).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -118,8 +116,6 @@ class ApiTokenFilterTests {
         assertThat(statusOf(post("/tasks/1/attachments"), FILES)).isEqualTo(404);
         assertThat(statusOf(delete("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), FILES)).isEqualTo(404);
         assertThat(statusOf(get("/tasks/1"), FILES)).isEqualTo(403);
-        assertThat(statusOf(delete("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), REMOVE)).isEqualTo(404);
-        assertThat(statusOf(get("/tasks/1/attachments"), REMOVE)).isEqualTo(403);
 
         assertThat(statusOf(get("/tasks/1/notes"), NOTES)).isEqualTo(404);
         assertThat(statusOf(post("/tasks/1/notes"), NOTES)).isEqualTo(404);
