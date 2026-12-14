@@ -6,6 +6,7 @@ import de.morfic.taskz.board.ApiTokenAuthentication;
 import de.morfic.taskz.board.ApiTokenService;
 import de.morfic.taskz.board.BoardService;
 import de.morfic.taskz.board.LabelService;
+import de.morfic.taskz.config.ApiTokenFilter;
 import de.morfic.taskz.config.WebSecurityConfig;
 import de.morfic.taskz.task.RuleEngine;
 import de.morfic.taskz.task.TaskController;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +27,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -112,7 +116,7 @@ class ApiTokenFilterTests {
         assertThat(statusOf(get("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), FILES)).isEqualTo(404);
         assertThat(statusOf(get("/attachments/1"), FILES)).isEqualTo(403); // old numeric ids are gone
         assertThat(statusOf(post("/tasks/1/attachments"), FILES)).isEqualTo(404);
-        assertThat(statusOf(delete("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), FILES)).isEqualTo(403);
+        assertThat(statusOf(delete("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), FILES)).isEqualTo(404);
         assertThat(statusOf(get("/tasks/1"), FILES)).isEqualTo(403);
         assertThat(statusOf(delete("/attachments/0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60"), REMOVE)).isEqualTo(404);
         assertThat(statusOf(get("/tasks/1/attachments"), REMOVE)).isEqualTo(403);
@@ -127,6 +131,32 @@ class ApiTokenFilterTests {
             assertThat(statusOf(post("/tasks/1/notes"), token)).as(token).isEqualTo(403);
         }
         assertThat(statusOf(get("/attachments/settings"), READ)).isEqualTo(404);
+    }
+
+    // The list GET /token shows: each scope has endpoints, and each listed one passes the filter
+    // with its scope alone and is refused without it.
+    @Test
+    void theListedEndpointsAreTheOnesTheFilterLetsThrough() throws Exception {
+        when(apiTokenService.authenticate("taskz_none")).thenReturn(token());
+        List<ApiTokenFilter.EndpointInfo> all = ApiTokenFilter.endpointsFor(EnumSet.allOf(ApiScope.class));
+        for (ApiScope scope : ApiScope.values()) {
+            List<ApiTokenFilter.EndpointInfo> listed = all.stream().filter(e -> scope.value().equals(e.scope())).toList();
+            assertThat(listed).as(scope.value()).isNotEmpty();
+            when(apiTokenService.authenticate("taskz_" + scope)).thenReturn(token(scope));
+            for (ApiTokenFilter.EndpointInfo e : listed) {
+                assertThat(e.path()).startsWith("/api/");
+                assertThat(e.purpose()).isNotBlank();
+                String path = e.path().substring("/api".length())
+                        .replace("{key}", "0b7a0f1e-6c3d-4f5a-9e2b-7d1c8a4e5f60").replaceAll("\\{\\w+}", "1");
+                MockHttpServletRequestBuilder request = request(HttpMethod.valueOf(e.method()), path);
+                assertThat(statusOf(request, "taskz_" + scope)).as(e.method() + " " + path).isNotIn(401, 403);
+                assertThat(statusOf(request(HttpMethod.valueOf(e.method()), path), "taskz_none")).as(e.method() + " " + path).isEqualTo(403);
+            }
+            assertThat(ApiTokenFilter.endpointsFor(Set.of(scope)))
+                    .allMatch(e -> e.scope() == null || e.scope().equals(scope.value()));
+        }
+        assertThat(ApiTokenFilter.endpointsFor(Set.of())).extracting(ApiTokenFilter.EndpointInfo::path)
+                .containsExactly("/api/token", "/api/attachments/settings");
     }
 
     // ApiTokenController isn't part of this slice, so a request that passes ends in 404.

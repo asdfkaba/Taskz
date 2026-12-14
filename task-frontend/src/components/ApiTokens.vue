@@ -32,7 +32,7 @@ const SCOPE_GROUPS = [
     name: 'Attachments',
     scopes: [
       { value: 'attachments:read', label: 'Download' },
-      { value: 'attachments:write', label: 'Upload' },
+      { value: 'attachments:write', label: 'Upload and delete' },
       { value: 'attachments:remove', label: 'Delete' },
     ],
   },
@@ -180,7 +180,7 @@ function askRevoke(token) {
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">
         Copy it now: it is shown only once. Send it as <code>Authorization: Bearer &lt;token&gt;</code>;
-        <code>GET /api/token</code> tells its board, scopes, columns and labels.
+        <code>GET /api/token</code> tells its board, scopes, columns, labels and the endpoints it may call.
       </p>
     </template>
 
