@@ -33,6 +33,7 @@ const SCOPE_GROUPS = [
     scopes: [
       { value: 'attachments:read', label: 'Download' },
       { value: 'attachments:write', label: 'Upload' },
+      { value: 'attachments:remove', label: 'Delete' },
     ],
   },
   {
