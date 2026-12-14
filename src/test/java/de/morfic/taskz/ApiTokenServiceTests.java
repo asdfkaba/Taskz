@@ -106,6 +106,9 @@ class ApiTokenServiceTests {
         assertThat(access.expiresAt()).isNull();
         assertThat(access.columns()).extracting(BoardDtos.ColumnDto::name).containsExactly("To do", "In progress", "Done");
         assertThat(access.labels()).isNotNull();
+        assertThat(access.endpoints()).extracting(e -> e.method() + " " + e.path() + " " + e.scope()).containsExactly(
+                "GET /api/token null", "GET /api/attachments/settings null",
+                "POST /api/tasks tasks:create", "PUT /api/tasks/{id} tasks:update");
     }
 
     @Test

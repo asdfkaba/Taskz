@@ -1,6 +1,7 @@
 package de.morfic.taskz.board;
 
 import de.morfic.taskz.auth.jwt.TokenService;
+import de.morfic.taskz.config.ApiTokenFilter;
 import de.morfic.taskz.user.User;
 import de.morfic.taskz.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -57,9 +58,10 @@ public class ApiTokenService {
     }
 
     // What a token may do, for GET /token. Columns and labels are there even without tasks:read:
-    // creating a task needs a column id, labelling it label ids.
+    // creating a task needs a column id, labelling it label ids. endpoints: what the scopes allow.
     public record TokenAccess(Integer boardId, String boardName, List<String> scopes, Instant expiresAt,
-                              List<BoardDtos.ColumnDto> columns, List<BoardDtos.LabelDto> labels) {
+                              List<BoardDtos.ColumnDto> columns, List<BoardDtos.LabelDto> labels,
+                              List<ApiTokenFilter.EndpointInfo> endpoints) {
     }
 
     // token: shown once; only its hash is stored.
@@ -110,7 +112,8 @@ public class ApiTokenService {
         Board board = boardService.findBoard(token.boardId(), token.getName());
         return new TokenAccess(board.getId(), board.getName(), values(token.scopes()), token.expiresAt(),
                 columnRepository.findByBoardOrderByPosition(board).stream().map(BoardDtos.ColumnDto::from).toList(),
-                labelRepository.findByBoardOrderById(board).stream().map(BoardDtos.LabelDto::from).toList());
+                labelRepository.findByBoardOrderById(board).stream().map(BoardDtos.LabelDto::from).toList(),
+                ApiTokenFilter.endpointsFor(token.scopes()));
     }
 
     /** Empty for anything that isn't a current token. Notes when the token was used. */
