@@ -48,6 +48,7 @@ public class ApiTokenFilter extends OncePerRequestFilter {
             new Endpoint("GET", "/tasks/\\d+/attachments", ApiScope.ATTACHMENTS_READ),
             new Endpoint("GET", "/attachments/[0-9a-f-]{36}", ApiScope.ATTACHMENTS_READ),
             new Endpoint("POST", "/tasks/\\d+/attachments", ApiScope.ATTACHMENTS_WRITE),
+            new Endpoint("DELETE", "/attachments/[0-9a-f-]{36}", ApiScope.ATTACHMENTS_REMOVE),
             new Endpoint("GET", "/tasks/\\d+/notes", ApiScope.NOTES_READ),
             new Endpoint("POST", "/tasks/\\d+/notes", ApiScope.NOTES_WRITE),
             new Endpoint("PATCH", "/notes/\\d+", ApiScope.NOTES_WRITE));

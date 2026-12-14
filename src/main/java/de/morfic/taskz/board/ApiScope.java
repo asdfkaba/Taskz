@@ -12,6 +12,7 @@ public enum ApiScope {
     CHECKLIST_CHECK("checklist:check"),
     ATTACHMENTS_READ("attachments:read"),
     ATTACHMENTS_WRITE("attachments:write"),
+    ATTACHMENTS_REMOVE("attachments:remove"),
     NOTES_READ("notes:read"),
     NOTES_WRITE("notes:write");
 
