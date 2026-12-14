@@ -10,9 +10,8 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
-  build-and-deploy:
-    # Only deploy what passed the backend and browser tests.
-    needs: tests
+  # Builds while the tests run; deploy below uses the result only if they pass.
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,12 +27,30 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          cache: maven
 
-      # The tests ran in the "tests" job above.
+      # The tests run in the "tests" job.
       - name: Build with Maven
         run: |
-          ./mvnw clean package -DskipTests
+          ./mvnw -B clean package -DskipTests
           cp target/taskz-*.jar taskz.jar
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            taskz.jar
+            task-frontend/dist
+          retention-days: 1
+
+  deploy:
+    # Only deploy what passed the backend and browser tests.
+    needs: [tests, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
 
       - name: Set up SSH key
         run: |
