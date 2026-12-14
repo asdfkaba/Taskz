@@ -75,6 +75,8 @@ test('Removing a due date', async ({ browser }) => {
     await page.locator('#task-due').click()
     await page.locator('.p-datepicker-panel td:not(.p-datepicker-other-month) span', { hasText: /^15$/ }).first().click()
     // With time selection the calendar stays open; click outside to close it.
+    // PrimeVue only notices clicks outside once the panel has finished opening.
+    await page.locator('.p-datepicker-panel:not(.p-anchored-overlay-enter-active)').waitFor()
     const footer = await page.locator('.p-dialog-footer').boundingBox()
     await page.mouse.click(footer.x + 10, footer.y + footer.height / 2)
     await page.locator('.p-datepicker-panel').waitFor({ state: 'detached' })

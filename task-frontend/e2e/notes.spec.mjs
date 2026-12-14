@@ -110,6 +110,8 @@ test('Task notes', async ({ browser }) => {
     await section().locator('#note-remind').click()
     await page.locator('.p-datepicker-panel').getByRole('button', { name: 'Today' }).click()
     // With a time the panel stays open; a click elsewhere closes it.
+    // PrimeVue only notices clicks outside once the panel has finished opening.
+    await page.locator('.p-datepicker-panel:not(.p-anchored-overlay-enter-active)').waitFor()
     await page.locator('.p-dialog-header').click({ position: { x: 5, y: 5 } })
     await page.locator('.p-datepicker-panel').waitFor({ state: 'hidden' })
     await section().getByRole('button', { name: 'Add note' }).click()
